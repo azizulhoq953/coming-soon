@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open in BipHip</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#fff;font-family:-apple-system,Roboto,sans-serif;color:#1b2b4b}
+main{width:100%;max-width:360px;padding:20px;text-align:center}
+a{display:block;padding:14px;margin-top:10px;border-radius:10px;font-weight:600;text-decoration:none;background:#e3edfc;color:#1877f2}
+a.main{background:#1877f2;color:#fff}
+[hidden]{display:none}
+</style></head><body><main hidden>
+<h1>BipHip</h1>
+<a class="main" id="open" href="#">Open in BipHip</a>
+<a id="store" href="https://play.google.com/store/apps/details?id=com.biphip.app">Get it on Google Play</a>
+<p id="soon" hidden>The iPhone app is not on the App Store yet.</p>
+</main><script>
+var ua = navigator.userAgent;
+var openButton = document.getElementById('open');
+var storeButton = document.getElementById('store');
+
+if (/iPhone|iPad|iPod/i.test(ua)) {
+  // Only iPhone shows the buttons: it has no link that opens the app or the store.
+  document.querySelector('main').hidden = false;
+  // biphip://p/{code}, biphip://profile/timeline/{name}, ...
+  openButton.href = 'biphip:/' + location.pathname + location.search;
+  storeButton.hidden = true;
+  storeButton.textContent = 'Get it on the App Store';
+
+  // Built-in browsers (Messenger, Instagram) land here even when the app is
+  // installed, so there the user chooses with the buttons.
+  var inApp = /FBAN|FBAV|FB_IAB|Instagram/i.test(ua);
+
+  // Asks Apple for the App Store link, so nothing here changes when the app is published.
+  var countries = ['us', 'bd'];
+  function findApp() {
+    var country = countries.shift();
+    if (!country) { document.getElementById('soon').hidden = false; return; }
+    var script = document.createElement('script');
+    script.src = 'https://itunes.apple.com/lookup?bundleId=com.biphip.app&country=' + country + '&callback=onAppStore';
+    script.onerror = findApp;
+    document.body.appendChild(script);
+  }
+  window.onAppStore = function (data) {
+    var app = data && data.results && data.results[0];
+    if (!app || !app.trackViewUrl) { findApp(); return; }
+    storeButton.href = app.trackViewUrl;
+    storeButton.hidden = false;
+    if (!inApp) location.href = app.trackViewUrl;
+  };
+  findApp();
+} else {
+  // Android. Google Play hands the referrer to the app after the install, so the
+  // app then opens this same link.
+  var link = 'https://' + location.host + location.pathname + location.search;
+  var referrer = encodeURIComponent('biphip_link=' + encodeURIComponent(link));
+  storeButton.href += '&referrer=' + referrer;
+  var target;
+  if (/FBAN|FBAV|FB_IAB|Instagram/i.test(ua)) {
+    // Facebook, Messenger and Instagram ask before opening any app except Google
+    // Play. This link goes through Google Play, which opens BipHip at the link
+    // right away, or shows its install page.
+    target = 'market://details?id=com.biphip.app&url=' + encodeURIComponent(link) +
+      '&referrer=' + referrer;
+  } else {
+    target = 'intent://' + location.host + location.pathname + location.search +
+      '#Intent;scheme=https;action=android.intent.action.VIEW;' +
+      'category=android.intent.category.BROWSABLE;package=com.biphip.app;' +
+      'S.browser_fallback_url=' + encodeURIComponent(storeButton.href) + ';end';
+  }
+  // Nothing is shown on Android. A browser that ignores the link gets the Google
+  // Play website; not when the user comes back from the app or Google Play.
+  var left = false;
+  function leave() { left = true; }
+  window.addEventListener('blur', leave);
+  window.addEventListener('pagehide', leave);
+  document.addEventListener('visibilitychange', leave);
+  setTimeout(function () { if (!left && !document.hidden) location.href = storeButton.href; }, 3000);
+  location.href = target;
+}
+</script></body></html>
