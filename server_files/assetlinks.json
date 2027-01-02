@@ -1,0 +1,16 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls",
+      "delegate_permission/common.get_login_creds"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.biphip.app",
+      "sha256_cert_fingerprints": [
+        "46:F5:AC:A3:FC:E2:82:3A:3E:DD:3E:D7:A8:61:82:D6:C6:2D:22:8F:C4:49:78:51:D9:94:39:04:1D:66:76:E7",
+        "4D:2B:16:35:42:B5:B6:C9:54:85:5C:13:CA:33:A5:08:54:DA:FD:3D:C3:7E:02:DF:5F:83:DE:81:7F:F5:00:3E"
+      ]
+    }
+  }
+]
